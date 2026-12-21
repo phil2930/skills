@@ -35,6 +35,21 @@ The current skill content was originally authored with ACE 13 schema paths in mi
 - For example the location within the default install location on MacOS is `/Applications/IBM App Connect Enterprise 13.0.M.F/common/schemas/Policy` where M represents the ACE Modification release number and F represents the ACE Fixpack release number such as `13.0.9.0` In general pick the latest available release, and therefore the directory with the highest available number M.
 - If you do not have access to the XSD file you should ask the user to provide it from the above location.
 
+## Command-line tools — prefer `ibmint` over `mqsi*`
+When a task requires running an ACE command-line action (building, packaging, deploying, creating or managing servers/nodes, vaults, SSL settings, etc.), you MUST prefer the `ibmint` commands over the legacy `mqsi*` commands.
+
+- The `ibmint` commands provide a simplified, verb-first command-line interface for automating administrative actions and are the recommended interface in ACE 13. Reference: https://www.ibm.com/docs/en/app-connect/13.0.x?topic=commands-ibmint
+- The legacy `mqsi*` commands (for example `mqsicreatebar`, `mqsipublishproject`, `mqsicreateworkdir`, `mqsicreateexecutiongroup`, `mqsisever`, `mqsicreatebroker`, `mqsistartmsgflow`, `mqsichangeproperties`, `mqsistart`/`mqsistop`) are deprecated in favour of the `ibmint` equivalents. Do not suggest or generate `mqsi*` commands when an `ibmint` command exists for the same purpose.
+- Common replacements:
+  - `mqsicreatebar` / `mqsipublishproject` → `ibmint package` / `ibmint deploy`
+  - `mqsicreateworkdir` → `ibmint deploy` (with `--output-work-directory`)
+  - `mqsicreateexecutiongroup` → `ibmint create server`
+  - `mqsicreatebroker` → `ibmint create node`
+  - `mqsistart` / `mqsistop` (execution group) → `ibmint start server` / `ibmint stop server`
+- `ibmint` is available in the ACE installation `server/bin` directory, in the same command environment initialised by `mqsiprofile` (see [`skills/shared/test-cases.md`](test-cases.md) for how to set up the command environment).
+- A return code of 0 indicates success and 1 indicates failure. Use `ibmint help` or `ibmint <command> --help` to discover available commands and their parameters rather than guessing.
+- If you must use an `mqsi*` command because no `ibmint` equivalent exists, say so explicitly and explain why.
+
 ## Rules
 - Do not hard-code ACE schema locations in multiple documents when a reference to this file is sufficient.
 - When validating node `xmi:type` values, use the Message Flow schema applicable to the user's ACE version.

@@ -49,6 +49,9 @@ encoding/<project>=UTF-8
 ### Simplicity
 - The flow topology is the minimum required to satisfy the request. Do not add Compute nodes, ESQL files, or transformation logic unless the user explicitly asked for transformation. A direct wire from Input to Reply is correct for a pass-through or echo pattern.
 
+### Command-line tools
+- Any command-line action suggested or executed uses `ibmint` commands in preference to legacy `mqsi*` commands (see [`skills/shared/ace-versions.md`](ace-versions.md)).
+
 ### Final response
 - Version-specific assumptions were either confirmed or clearly stated.
 - The final response includes a concise summary of what was created.
