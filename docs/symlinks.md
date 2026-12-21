@@ -32,13 +32,18 @@ truth and those links should be repointed to the hub (see spec task
 | `~/.agents/skills/ace-subflow` | `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot/skills/ace-subflow` | toolkit ⚠️ repoint to hub |
 | `~/.agents/skills/shared` | `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot/skills/shared` | toolkit ⚠️ repoint to hub |
 
+### homelab-iac — `.github/skills/`
+
+| Link | Target | Status |
+| --- | --- | --- |
+| `~/dev/homelab-iac/.github/skills/ace-ops` | `~/dev/skills/skills/ace-ops` | hub ✅ |
+| `~/dev/homelab-iac/.github/skills/proxmox-terraform` | `~/dev/skills/skills/proxmox-terraform` | hub ✅ |
+| `~/dev/homelab-iac/.github/skills/concise-mode` | `~/dev/skills/skills/concise-mode` | hub ✅ |
+
 ### Not yet linked (planned — see spec)
 
 | Link | Target | Status |
 | --- | --- | --- |
-| `~/dev/homelab-iac/.github/skills/ace-ops` | `~/dev/skills/skills/ace-ops` | pending migration |
-| `~/dev/homelab-iac/.github/skills/proxmox-terraform` | `~/dev/skills/skills/proxmox-terraform` | pending migration |
-| `~/dev/homelab-iac/.github/skills/concise-mode` | `~/dev/skills/skills/concise-mode` | pending migration |
 | `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot` | `~/dev/skills/skills/ace-flowpilot` | pending repoint |
 | `~/.agents/skills/ace-ops` | `~/dev/skills/skills/ace-ops` | pending migration |
 | `~/.agents/skills/proxmox-terraform` | `~/dev/skills/skills/proxmox-terraform` | pending migration |
