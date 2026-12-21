@@ -13,6 +13,9 @@ available skills and their required reading order.
 | Area | Entry file | Description |
 | --- | --- | --- |
 | IBM App Connect Enterprise (ACE) | [`skills/ace-flowpilot-skills.md`](skills/ace-flowpilot-skills.md) | ACE Toolkit message flows, subflows, ESQL, JavaCompute, connector flows, project scaffolding, testing |
+| IBM App Connect Enterprise (ACE) operations | [`skills/ace-ops-skills.md`](skills/ace-ops-skills.md) | ACE 13.0.9.0 on deskmini: install, node/server lifecycle, BAR deploy, credentials, diagnostics |
+| Proxmox VE Terraform | [`skills/proxmox-terraform-skills.md`](skills/proxmox-terraform-skills.md) | Proxmox VE VMs on node galactica via bpg/proxmox Terraform provider |
+| Concise mode | [`skills/concise-mode-skills.md`](skills/concise-mode-skills.md) | Brief, terse, token-saving answers |
 
 ## Repository layout
 
