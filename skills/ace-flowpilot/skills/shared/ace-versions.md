@@ -35,6 +35,17 @@ The current skill content was originally authored with ACE 13 schema paths in mi
 - For example the location within the default install location on MacOS is `/Applications/IBM App Connect Enterprise 13.0.M.F/common/schemas/Policy` where M represents the ACE Modification release number and F represents the ACE Fixpack release number such as `13.0.9.0` In general pick the latest available release, and therefore the directory with the highest available number M.
 - If you do not have access to the XSD file you should ask the user to provide it from the above location.
 
+## ACE command-line environment (mqsiprofile)
+Before running any ACE command-line (`mqsi*`) command from a shell — for example `mqsicreatebroker`, `mqsicreateexecutiongroup`, `mqsideploy`, `mqsistart`, `mqsistartmsgflow`, `mqsipackagebar`, `mqsichangeproperties` — the shell must be set up first by sourcing the profile script from the ACE installation:
+
+- Linux: `source <ACE Install Location>/server/bin/mqsiprofile` (for example `/opt/IBM/ace-13.0.9.0/server/bin/mqsiprofile`)
+- Windows: `<ACE Install Location>\server\bin\mqsiprofile.cmd`
+- macOS: `source <ACE Install Location>/server/bin/mqsiprofile`
+
+Without it, the commands fail with shared-library errors such as `libImbCmdLib.so: cannot open shared object file` or `libicuuc.so.78 => not found`, or terminate with `ImbRecoverableException`. Do not try to work around this by setting `LD_LIBRARY_PATH` manually — always use `mqsiprofile`.
+
+Note that each shell invocation is a fresh process: if you run several `mqsi*` commands in separate non-interactive shell calls, source `mqsiprofile` at the start of each one (for example `source /opt/IBM/ace-13.0.M.F/server/bin/mqsiprofile && mqsicreatebroker ...`).
+
 ## Command-line tools — prefer `ibmint` over `mqsi*`
 When a task requires running an ACE command-line action (building, packaging, deploying, creating or managing servers/nodes, vaults, SSL settings, etc.), you MUST prefer the `ibmint` commands over the legacy `mqsi*` commands.
 
