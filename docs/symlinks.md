@@ -14,11 +14,12 @@ truth and those links should be repointed to the hub (see spec task
 
 ## Current links (verified 2026-12-21)
 
-### ACE Toolkit workspace — `.github/skills/`
+### ACE Toolkit workspace — `.github/skills/` and `.bob/skills/`
 
 | Link | Target | Status |
 | --- | --- | --- |
 | `~/IBM/ACET13/workspace/.github/skills/ace-flowpilot` | `~/dev/skills/skills/ace-flowpilot` | hub ✅ |
+| `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot` | `~/dev/skills/skills/ace-flowpilot` | hub ✅ (previous Toolkit copy kept at `ace-flowpilot.toolkit-backup/`) |
 
 ### User-level — `~/.agents/skills/`
 
@@ -44,7 +45,6 @@ truth and those links should be repointed to the hub (see spec task
 
 | Link | Target | Status |
 | --- | --- | --- |
-| `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot` | `~/dev/skills/skills/ace-flowpilot` | pending repoint |
 | `~/.agents/skills/ace-ops` | `~/dev/skills/skills/ace-ops` | pending migration |
 | `~/.agents/skills/proxmox-terraform` | `~/dev/skills/skills/proxmox-terraform` | pending migration |
 | `~/.agents/skills/concise-mode` | `~/dev/skills/skills/concise-mode` | pending migration |
