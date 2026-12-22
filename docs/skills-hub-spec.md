@@ -9,94 +9,199 @@ updated: 2026-12-22
 
 ## 1. Overview
 
-This repository (`~/dev/skills`) is the **single source of truth** for all agent
-skills on this machine. Other projects (homelab-iac, the ACE Toolkit workspace,
-`~/.agents/skills/`) **reference** it rather than copy it, so one `git pull`
-here updates every consumer.
+This repository (`~/dev/skills`, remote `phil2930/skills`) is the **single source of truth** for all agent skills on this machine. 
 
-The hub is managed from this repo: specs, task lists, and implementation all
-live here. Consuming projects only hold links (symlinks or a submodule pin) and
-never edit skill content in place.
+Rather than maintaining symlinks or git submodules across projects, this repository uses a **manifest-driven sync script** (`scripts/sync.py`). Running `./scripts/sync.py` copies canonical skill collections directly into consuming repositories (`homelab-iac`, `ACET13/workspace`) and global agent directories (`~/.agents/skills/`), prepending a read-only warning banner to copied Markdown files to prevent accidental downstream edits.
 
-Current state (2026-12-22):
-
-- Router: [`skills.md`](../skills.md) — one row per area, pointing at a
-  per-area entry file.
-- Four collections: `skills/ace-flowpilot/` (6 ACE skills + `skills/shared/`),
-  `skills/ace-ops/`, `skills/proxmox-terraform/`, `skills/concise-mode/`,
-  each with a `<collection>-skills.md` entry file.
-- Remote: `origin` is `https://github.com/phil2930/skills.git`; `main` is
-  pushed and in sync.
-- All consumers link to this repo (verified 2026-12-22, see
-  [`docs/symlinks.md`](symlinks.md)): homelab-iac `.github/skills/`,
-  ACE Toolkit workspace `.github/skills/` and `.bob/skills/`, and
-  `~/.agents/skills/`. The previous Toolkit copy is kept at
-  `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot.toolkit-backup/` for
-  backout only.
+### Core Principles
+* **Single Source of Truth:** All skill edits happen exclusively inside `~/dev/skills/skills/`.
+* **Zero Downstream Magic:** Consuming repositories commit standard, plain-text Markdown files. Any machine, OS, container, or CI pipeline cloning a consumer repo gets the skills automatically without needing symlink resolution or `--recurse-submodules`.
+* **Declarative Routing:** `manifest.json` defines every consumer path and which collections (or flattened sub-skills) it receives.
 
 ## 2. Design Decisions
 
-- **Linking: both.** Symlinks are the primary mechanism on this machine
-  (instant, zero maintenance). A git submodule is documented as the portable
-  option for other machines/CI. See [`docs/referencing.md`](referencing.md).
-- **Migration: all three** homelab-iac skills move into the hub as new
-  collections; homelab-iac then references the hub instead of tracking copies.
-- **Spec location: this repo.** `docs/skills-hub-spec.md` (this file) is the
-  governing spec. homelab-iac keeps only a pointer (its `AGENTS.md` /
-  `.github/copilot-instructions.md` mention the hub path).
-- **Collection layout** follows the existing convention: one directory per
-  collection under `skills/`, a `<collection>-skills.md` entry file at the
-  `skills/` level, and a row in the root `skills.md` table. Shared guidance
-  lives inside each collection's `skills/shared/`; do not duplicate content
-  across collections — link instead.
-- **Remote:** create a GitHub repo (`phil2930/skills`) and push, so the
-  submodule option is real. Until then, symlinks use absolute local paths.
+* **Distribution Mechanism:** Replace all consumer symlinks with deterministic directory copies managed by `scripts/sync.py` and `manifest.json`.
+* **Entry File Consolidation:** Retire top-level `skills/<collection>-skills.md` wrapper files. Each collection directory (`skills/<collection>/`) uses its internal `SKILL.md` as its sole entry point.
+* **Shared Guidance:** Shared guidance lives inside `skills/ace-flowpilot/skills/shared/` and is distributed via `flatten_subskills` where required.
+* **Automation:** Local `post-commit` and `post-merge` git hooks in `~/dev/skills` run `./scripts/sync.py` automatically whenever changes are committed or pulled.
 
 ## 3. Target Layout
 
-```
-skills.md                          <- router (start here)
-skills/
-  ace-flowpilot-skills.md          <- per-area entry file
-  ace-flowpilot/                   <- existing collection
-  ace-ops-skills.md                <- NEW: deskmini ACE operations
-  ace-ops/                         <- NEW: migrated from homelab-iac/.github/skills/ace
-  proxmox-terraform-skills.md      <- NEW
-  proxmox-terraform/               <- NEW: migrated from homelab-iac/.github/skills/proxmox-terraform
-  concise-mode-skills.md           <- NEW
-  concise-mode/                    <- NEW: migrated from homelab-iac/.github/skills/concise-mode
-docs/
-  referencing.md                   <- symlink + submodule guidance
-  symlinks.md                      <- registry of every consumer symlink
-  skills-hub-spec.md               <- this spec
+```text
+~/dev/skills/
+├── manifest.json                  <- Consumer mapping & sync configuration
+├── skills.md                      <- Router (start here)
+├── scripts/
+│   └── sync.py                    <- Sync engine (Python 3 stdlib, zero deps)
+├── skills/
+│   ├── ace-flowpilot/             <- Collection + SKILL.md + skills/
+│   ├── ace-ops/                   <- Collection + SKILL.md
+│   ├── proxmox-terraform/         <- Collection + SKILL.md
+│   └── concise-mode/              <- Collection + SKILL.md
+└── docs/
+    ├── referencing.md             <- Sync workflow & consumer setup
+    └── skills-hub-spec.md         <- This spec
 ```
 
-Consumer links (all symlinks, `ln -sfn`):
+### Consumer Mappings (`manifest.json`)
 
-| Consumer | Link | Target |
+| Consumer | Target Path | Synced Collections |
 | --- | --- | --- |
-| homelab-iac | `.github/skills/ace-ops` | `~/dev/skills/skills/ace-ops` |
-| homelab-iac | `.github/skills/proxmox-terraform` | `~/dev/skills/skills/proxmox-terraform` |
-| homelab-iac | `.github/skills/concise-mode` | `~/dev/skills/skills/concise-mode` |
-| ACE Toolkit workspace | `.github/skills/ace-flowpilot` (exists) | `~/dev/skills/skills/ace-flowpilot` |
-| ACE Toolkit workspace | `.bob/skills/ace-flowpilot` | `~/dev/skills/skills/ace-flowpilot` |
-| User-level | `~/.agents/skills/<each skill>` | `~/dev/skills/skills/ace-flowpilot/skills/<skill>` and `~/dev/skills/skills/<collection>` |
+| `homelab-iac` | `~/dev/homelab-iac/.github/skills` | `ace-ops`, `proxmox-terraform`, `concise-mode` |
+| `ace-toolkit-github` | `~/IBM/ACET13/workspace/.github/skills` | `ace-flowpilot` |
+| `ace-toolkit-bob` | `~/IBM/ACET13/workspace/.bob/skills` | `ace-flowpilot` |
+| `user-global-agents` | `~/.agents/skills` | `ace-ops`, `proxmox-terraform`, `concise-mode` + flattened `ace-flowpilot/skills/*` |
 
-## 4. Task List
+## 4. Configuration & Sync Engine
 
-- [x] **Create remote** — create GitHub repo `phil2930/skills`, add as `origin`, push `main`. (Unblocks the submodule option; symlinks work before this.)
-- [x] **Migrate `ace` → `ace-ops`** — move `homelab-iac/.github/skills/ace/SKILL.md` to `skills/ace-ops/SKILL.md` (rename: it is deskmini operations, not Toolkit flows); create `skills/ace-ops-skills.md` entry file; add row to `skills.md`.
-- [x] **Migrate `proxmox-terraform`** — move `homelab-iac/.github/skills/proxmox-terraform/SKILL.md` to `skills/proxmox-terraform/SKILL.md`; create `skills/proxmox-terraform-skills.md`; add row to `skills.md`.
-- [x] **Migrate `concise-mode`** — move `homelab-iac/.github/skills/concise-mode/SKILL.md` to `skills/concise-mode/SKILL.md`; create `skills/concise-mode-skills.md`; add row to `skills.md`.
-- [x] **Reconcile ace-flowpilot drift** — diff `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot/` against `skills/ace-flowpilot/`; port any newer content from the Toolkit copy into the hub (hub wins); then repoint `~/.agents/skills/ace-*` and `shared` symlinks from the Toolkit copy to the hub; record the repointed links in `docs/symlinks.md`.
-- [x] **Link homelab-iac** — replace the 3 tracked files in `homelab-iac/.github/skills/` with symlinks to the hub collections; commit the link changes in homelab-iac; update `docs/ace-spec.md` `target_files` and any skill-path references; record the new links in `docs/symlinks.md`.
-- [x] **Link ACE Toolkit workspace** — repoint `.bob/skills/ace-flowpilot` to the hub (`.github/skills/ace-flowpilot` already points there); verify the Toolkit still discovers the skills; record the change in `docs/symlinks.md`.
-- [ ] **Document submodule option** — add the submodule setup/update commands to `docs/referencing.md` using the real `phil2930/skills` URL; verify with a test clone (`git clone --recurse-submodules`).
-- [ ] **Verify discovery** — confirm VS Code/Copilot discovers all collections via the symlinks (model picker / skill list), and that editing a skill in the hub is visible in every consumer without re-linking.
-- [ ] **Verify in real environment** — user confirms skills load and work from homelab-iac and the Toolkit workspace; then set `implementation: verified` in frontmatter.
+### `manifest.json`
+```json
+{
+  "banner": "<!-- AUTO-GENERATED FROM ~/dev/skills. DO NOT EDIT DIRECTLY. -->\n\n",
+  "consumers": [
+    {
+      "name": "homelab-iac",
+      "base_path": "~/dev/homelab-iac/.github/skills",
+      "collections": [
+        "ace-ops",
+        "proxmox-terraform",
+        "concise-mode"
+      ],
+      "flatten_subskills": []
+    },
+    {
+      "name": "ace-toolkit-github",
+      "base_path": "~/IBM/ACET13/workspace/.github/skills",
+      "collections": [
+        "ace-flowpilot"
+      ],
+      "flatten_subskills": []
+    },
+    {
+      "name": "ace-toolkit-bob",
+      "base_path": "~/IBM/ACET13/workspace/.bob/skills",
+      "collections": [
+        "ace-flowpilot"
+      ],
+      "flatten_subskills": []
+    },
+    {
+      "name": "user-global-agents",
+      "base_path": "~/.agents/skills",
+      "collections": [
+        "ace-ops",
+        "proxmox-terraform",
+        "concise-mode"
+      ],
+      "flatten_subskills": [
+        "ace-flowpilot"
+      ]
+    }
+  ]
+}
+```
+
+### `scripts/sync.py`
+```python
+#!/usr/bin/env python3
+"""
+Syncs skill collections from ~/dev/skills to consuming repositories and
+directories defined in manifest.json.
+"""
+
+import json
+import os
+import shutil
+from pathlib import Path
+
+HUB_ROOT = Path(__file__).resolve().parent.parent
+MANIFEST_PATH = HUB_ROOT / "manifest.json"
+SKILLS_SRC = HUB_ROOT / "skills"
+
+
+def inject_banner(content: str, banner: str) -> str:
+    """Inserts the read-only banner after YAML frontmatter (if present), else at top."""
+    if content.startswith("---\n"):
+        parts = content.split("---\n", 2)
+        if len(parts) == 3:
+            return f"---\n{parts[1]}---\n{banner}{parts[2]}"
+    return f"{banner}{content}"
+
+
+def copy_tree_with_banner(src: Path, dst: Path, banner: str) -> None:
+    """Replaces dst (whether symlink or directory) with a fresh copy of src."""
+    if dst.is_symlink() or dst.is_file():
+        dst.unlink()
+    elif dst.exists():
+        shutil.rmtree(dst)
+
+    dst.mkdir(parents=True, exist_ok=True)
+
+    for root, dirs, files in os.walk(src):
+        rel_root = Path(root).relative_to(src)
+        target_dir = dst / rel_root
+        target_dir.mkdir(parents=True, exist_ok=True)
+
+        for file in files:
+            src_file = Path(root) / file
+            dst_file = target_dir / file
+
+            if src_file.suffix.lower() == ".md":
+                text = src_file.read_text(encoding="utf-8")
+                dst_file.write_text(inject_banner(text, banner), encoding="utf-8")
+            else:
+                shutil.copy2(src_file, dst_file)
+
+
+def main() -> None:
+    if not MANIFEST_PATH.exists():
+        raise FileNotFoundError(f"Manifest not found at {MANIFEST_PATH}")
+
+    manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    banner = manifest.get("banner", "")
+
+    for consumer in manifest.get("consumers", []):
+        name = consumer["name"]
+        base_path = Path(os.path.expanduser(consumer["base_path"]))
+        print(f"Syncing consumer: {name} -> {base_path}")
+        base_path.mkdir(parents=True, exist_ok=True)
+
+        for col in consumer.get("collections", []):
+            src_col = SKILLS_SRC / col
+            if not src_col.exists():
+                print(f"  [WARN] Collection not found: {src_col}")
+                continue
+            dst_col = base_path / col
+            copy_tree_with_banner(src_col, dst_col, banner)
+            print(f"  [OK] Collection: {col}")
+
+        for col in consumer.get("flatten_subskills", []):
+            subskills_dir = SKILLS_SRC / col / "skills"
+            if not subskills_dir.exists():
+                print(f"  [WARN] Sub-skills dir not found: {subskills_dir}")
+                continue
+            for item in sorted(subskills_dir.iterdir()):
+                if item.is_dir():
+                    dst_item = base_path / item.name
+                    copy_tree_with_banner(item, dst_item, banner)
+                    print(f"  [OK] Flattened sub-skill: {item.name}")
+
+    print("\nSync complete.")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+## 5. Task List
+
+- [x] **Create remote & migrate collections** — completed in initial setup (`phil2930/skills`).
+- [ ] **Create `manifest.json` and `scripts/sync.py`** — add the manifest and executable sync engine to `~/dev/skills`.
+- [ ] **Consolidate entry files & retire `docs/symlinks.md`** — ensure each collection has a `SKILL.md` entry point, remove `skills/*-skills.md` wrappers, update `skills.md` router links, and remove `docs/symlinks.md`.
+- [ ] **Cut over `homelab-iac` from symlinks to synced copies** — run `./scripts/sync.py` (automatically replaces the 3 symlinks with real directories) and commit the real files to `homelab-iac`.
+- [ ] **Cut over ACE Toolkit workspace & `~/.agents/skills/`** — verify `./scripts/sync.py` replaced symlinks in `.github/skills/`, `.bob/skills/`, and `~/.agents/skills/` with real copies; remove `.bob/skills/ace-flowpilot.toolkit-backup/` once confirmed.
+- [ ] **Install git hooks & update `docs/referencing.md`** — add `post-commit` and `post-merge` hooks to run `./scripts/sync.py` automatically; replace submodule instructions in `docs/referencing.md` with the sync workflow.
+- [ ] **Verify discovery in real environment** — confirm VS Code / Copilot / Bob load all synced skills cleanly, then set `implementation: verified` in frontmatter.
 
 ### Backout Tasks
-
-- [ ] **Restore homelab-iac copies** — if a symlink breaks discovery, restore the 3 tracked `SKILL.md` files from git history in homelab-iac and remove the symlinks.
-- [ ] **Restore Toolkit symlinks** — repoint `~/.agents/skills/ace-*` back to `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot/skills/` if the hub copy regresses.
-- [ ] **Remove remote** — if the GitHub repo is unwanted, remove `origin` from this repo; symlinks are unaffected.
+- [ ] **Restore symlinks** — run `ln -sfn` from the prior symlink layout if directory copies cause any unexpected tool behavior.

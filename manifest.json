@@ -1,0 +1,43 @@
+{
+  "banner": "<!-- AUTO-GENERATED FROM ~/dev/skills. DO NOT EDIT DIRECTLY. -->\n\n",
+  "consumers": [
+    {
+      "name": "homelab-iac",
+      "base_path": "~/dev/homelab-iac/.github/skills",
+      "collections": [
+        "ace-ops",
+        "proxmox-terraform",
+        "concise-mode"
+      ],
+      "flatten_subskills": []
+    },
+    {
+      "name": "ace-toolkit-github",
+      "base_path": "~/IBM/ACET13/workspace/.github/skills",
+      "collections": [
+        "ace-flowpilot"
+      ],
+      "flatten_subskills": []
+    },
+    {
+      "name": "ace-toolkit-bob",
+      "base_path": "~/IBM/ACET13/workspace/.bob/skills",
+      "collections": [
+        "ace-flowpilot"
+      ],
+      "flatten_subskills": []
+    },
+    {
+      "name": "user-global-agents",
+      "base_path": "~/.agents/skills",
+      "collections": [
+        "ace-ops",
+        "proxmox-terraform",
+        "concise-mode"
+      ],
+      "flatten_subskills": [
+        "ace-flowpilot"
+      ]
+    }
+  ]
+}
