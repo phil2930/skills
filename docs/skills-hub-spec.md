@@ -2,7 +2,7 @@
 type: spec
 status: accepted
 implementation: in-progress
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Skills Hub — Specification & Task List
@@ -18,24 +18,21 @@ The hub is managed from this repo: specs, task lists, and implementation all
 live here. Consuming projects only hold links (symlinks or a submodule pin) and
 never edit skill content in place.
 
-Current state (2026-12-21):
+Current state (2026-12-22):
 
 - Router: [`skills.md`](../skills.md) — one row per area, pointing at a
   per-area entry file.
-- One collection: `skills/ace-flowpilot/` (6 ACE skills + `skills/shared/`),
-  with entry file `skills/ace-flowpilot-skills.md`.
-- No git remote yet — the repo is local-only.
-- Consumers already exist, but inconsistently:
-  - `~/IBM/ACET13/workspace/.github/skills/ace-flowpilot` → symlink to this
-    repo (created 2026-12-21).
-  - `~/.agents/skills/ace-*` and `shared` → symlinks into the Toolkit's
-    `.bob/skills/ace-flowpilot/` copy, **not** this repo. The two copies have
-    already drifted (3 files differ: `ace-versions.md`, `review-checklist.md`,
-    `test-cases.md`).
-  - `homelab-iac/.github/skills/` holds 3 tracked skill files
-    (`ace`, `concise-mode`, `proxmox-terraform`) — plain copies, not links.
-    The `ace` one is a deskmini operations skill, distinct from the
-    `ace-flowpilot` Toolkit collection.
+- Four collections: `skills/ace-flowpilot/` (6 ACE skills + `skills/shared/`),
+  `skills/ace-ops/`, `skills/proxmox-terraform/`, `skills/concise-mode/`,
+  each with a `<collection>-skills.md` entry file.
+- Remote: `origin` is `https://github.com/phil2930/skills.git`; `main` is
+  pushed and in sync.
+- All consumers link to this repo (verified 2026-12-22, see
+  [`docs/symlinks.md`](symlinks.md)): homelab-iac `.github/skills/`,
+  ACE Toolkit workspace `.github/skills/` and `.bob/skills/`, and
+  `~/.agents/skills/`. The previous Toolkit copy is kept at
+  `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot.toolkit-backup/` for
+  backout only.
 
 ## 2. Design Decisions
 

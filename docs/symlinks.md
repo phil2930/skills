@@ -6,13 +6,12 @@ update this file in the same commit. See
 [`docs/skills-hub-spec.md`](skills-hub-spec.md) for the plan and
 [`docs/referencing.md`](referencing.md) for the rationale.
 
-Legend: **hub** = target is inside this repo (`~/dev/skills`); **toolkit** =
-target is the ACE Toolkit workspace copy (`~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot`).
-Links pointing at the toolkit copy are drift-prone — the hub is the source of
-truth and those links should be repointed to the hub (see spec task
-"Reconcile ace-flowpilot drift").
+Legend: **hub** = target is inside this repo (`~/dev/skills`). All links
+should point at the hub — it is the single source of truth. The previous
+Toolkit copy is kept at `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot.toolkit-backup/`
+for backout only (see spec backout tasks).
 
-## Current links (verified 2026-12-21)
+## Current links (verified 2026-12-22)
 
 ### ACE Toolkit workspace — `.github/skills/` and `.bob/skills/`
 
@@ -25,13 +24,16 @@ truth and those links should be repointed to the hub (see spec task
 
 | Link | Target | Status |
 | --- | --- | --- |
-| `~/.agents/skills/ace-message-flow` | `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot/skills/ace-message-flow` | toolkit ⚠️ repoint to hub |
-| `~/.agents/skills/ace-esql` | `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot/skills/ace-esql` | toolkit ⚠️ repoint to hub |
-| `~/.agents/skills/ace-project-setup` | `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot/skills/ace-project-setup` | toolkit ⚠️ repoint to hub |
-| `~/.agents/skills/ace-java-compute` | `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot/skills/ace-java-compute` | toolkit ⚠️ repoint to hub |
-| `~/.agents/skills/ace-connector-flows` | `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot/skills/ace-connector-flows` | toolkit ⚠️ repoint to hub |
-| `~/.agents/skills/ace-subflow` | `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot/skills/ace-subflow` | toolkit ⚠️ repoint to hub |
-| `~/.agents/skills/shared` | `~/IBM/ACET13/workspace/.bob/skills/ace-flowpilot/skills/shared` | toolkit ⚠️ repoint to hub |
+| `~/.agents/skills/ace-message-flow` | `~/dev/skills/skills/ace-flowpilot/skills/ace-message-flow` | hub ✅ |
+| `~/.agents/skills/ace-esql` | `~/dev/skills/skills/ace-flowpilot/skills/ace-esql` | hub ✅ |
+| `~/.agents/skills/ace-project-setup` | `~/dev/skills/skills/ace-flowpilot/skills/ace-project-setup` | hub ✅ |
+| `~/.agents/skills/ace-java-compute` | `~/dev/skills/skills/ace-flowpilot/skills/ace-java-compute` | hub ✅ |
+| `~/.agents/skills/ace-connector-flows` | `~/dev/skills/skills/ace-flowpilot/skills/ace-connector-flows` | hub ✅ |
+| `~/.agents/skills/ace-subflow` | `~/dev/skills/skills/ace-flowpilot/skills/ace-subflow` | hub ✅ |
+| `~/.agents/skills/shared` | `~/dev/skills/skills/ace-flowpilot/skills/shared` | hub ✅ |
+| `~/.agents/skills/ace-ops` | `~/dev/skills/skills/ace-ops` | hub ✅ |
+| `~/.agents/skills/proxmox-terraform` | `~/dev/skills/skills/proxmox-terraform` | hub ✅ |
+| `~/.agents/skills/concise-mode` | `~/dev/skills/skills/concise-mode` | hub ✅ |
 
 ### homelab-iac — `.github/skills/`
 
@@ -40,14 +42,6 @@ truth and those links should be repointed to the hub (see spec task
 | `~/dev/homelab-iac/.github/skills/ace-ops` | `~/dev/skills/skills/ace-ops` | hub ✅ |
 | `~/dev/homelab-iac/.github/skills/proxmox-terraform` | `~/dev/skills/skills/proxmox-terraform` | hub ✅ |
 | `~/dev/homelab-iac/.github/skills/concise-mode` | `~/dev/skills/skills/concise-mode` | hub ✅ |
-
-### Not yet linked (planned — see spec)
-
-| Link | Target | Status |
-| --- | --- | --- |
-| `~/.agents/skills/ace-ops` | `~/dev/skills/skills/ace-ops` | pending migration |
-| `~/.agents/skills/proxmox-terraform` | `~/dev/skills/skills/proxmox-terraform` | pending migration |
-| `~/.agents/skills/concise-mode` | `~/dev/skills/skills/concise-mode` | pending migration |
 
 ## Maintenance
 
