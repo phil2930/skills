@@ -1,44 +1,17 @@
 # Skills Hub
 
-Single repository containing all agent skills, organised by product/technology area.
+Single source of truth for agent skills (`~/dev/skills`). Do not edit copied skill files inside consuming repositories; edit the canonical files here and run `./scripts/sync.py`.
 
-## How to use this file
+## Collections
 
-This file is the router. Find the area relevant to your task below and read the
-linked `*-skills.md` entry file for that area. Each entry file lists the
-available skills and their required reading order.
+| Area | Entry Point | Scope | Consumers |
+| :--- | :--- | :--- | :--- |
+| **ACE Flowpilot** | [`skills/ace-flowpilot/SKILL.md`](skills/ace-flowpilot/SKILL.md) | IBM App Connect Enterprise Toolkit flows, sub-skills, and shared guidance | `ACET13/workspace` (`.github`, `.bob`), `~/.agents/skills/` |
+| **ACE Ops** | [`skills/ace-ops/SKILL.md`](skills/ace-ops/SKILL.md) | Deskmini ACE runtime operations and administration | `homelab-iac`, `~/.agents/skills/` |
+| **Proxmox Terraform** | [`skills/proxmox-terraform/SKILL.md`](skills/proxmox-terraform/SKILL.md) | Proxmox infrastructure-as-code provisioning and modules | `homelab-iac`, `~/.agents/skills/` |
+| **Concise Mode** | [`skills/concise-mode/SKILL.md`](skills/concise-mode/SKILL.md) | Output brevity and formatting rules for AI assistants | `homelab-iac`, `~/.agents/skills/` |
 
-## Skills by area
+## Syncing Changes
 
-| Area | Entry file | Description |
-| --- | --- | --- |
-| IBM App Connect Enterprise (ACE) | [`skills/ace-flowpilot-skills.md`](skills/ace-flowpilot-skills.md) | ACE Toolkit message flows, subflows, ESQL, JavaCompute, connector flows, project scaffolding, testing |
-| IBM App Connect Enterprise (ACE) operations | [`skills/ace-ops-skills.md`](skills/ace-ops-skills.md) | ACE 13.0.9.0 on deskmini: install, node/server lifecycle, BAR deploy, credentials, diagnostics |
-| Proxmox VE Terraform | [`skills/proxmox-terraform-skills.md`](skills/proxmox-terraform-skills.md) | Proxmox VE VMs on node galactica via bpg/proxmox Terraform provider |
-| Concise mode | [`skills/concise-mode-skills.md`](skills/concise-mode-skills.md) | Brief, terse, token-saving answers |
-
-## Repository layout
-
-```
-skills.md                  <- this router (start here)
-skills/
-  <area>-skills.md         <- per-area entry file (e.g. ace-flowpilot-skills.md)
-  <area>/                  <- the skill collection itself
-    SKILL.md               <- collection entry point
-    skills/                <- individual skills and shared guidance
-```
-
-## Conventions
-
-- One directory per skill collection under `skills/`.
-- Each collection has a `<collection>-skills.md` entry file at the `skills/`
-  level that mirrors/points to the collection's own `SKILL.md`.
-- Shared cross-skill guidance lives inside each collection's `skills/shared/`
-  directory (or equivalent) and is referenced by relative path from the
-  individual skill files, so collections remain self-contained and portable.
-- Do not duplicate skill content across collections; link instead.
-
-## Referencing this repo from other projects
-
-See [`docs/referencing.md`](docs/referencing.md) for symlink and submodule
-options.
+* **Automatic:** Local `post-commit` and `post-merge` hooks in `.git/hooks/` run `./scripts/sync.py` automatically.
+* **Manual:** Run `./scripts/sync.py` from the repository root after editing `manifest.json` or adding a new consumer.

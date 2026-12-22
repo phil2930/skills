@@ -1,74 +1,35 @@
-# Referencing the skills hub from other projects
+# Referencing & Syncing Skills
 
-This repo (`skills`) is the single source of truth for all agent skills. Other
-projects and tool workspaces should **reference** it rather than copy it, so a
-single `git pull` here updates every consumer.
+## How Distribution Works
 
-Two supported approaches:
+Consuming repositories do not use symlinks or git submodules. Instead, `scripts/sync.py` reads `manifest.json` and copies canonical skill directories directly into each consumer's target folder, injecting a read-only HTML comment banner (`<!-- AUTO-GENERATED FROM ~/dev/skills. DO NOT EDIT DIRECTLY. -->`) at the top of every Markdown file.
 
-## 1. Symlinks (recommended for a single machine)
+This ensures every consuming repository commits standard, portable files that work across all operating systems, containers, and CI environments without extra setup.
 
-Simplest option. Point the location where a tool expects skills at this repo.
+## Workflow for Updating Skills
 
-```bash
-# Example: make the skills available inside an ACE Toolkit workspace
-ln -s /home/<you>/dev/skills \
-      /path/to/tool-workspace/.github/skills
+1. **Edit in the hub:** Modify or add files under `~/dev/skills/skills/<collection>/`.
+2. **Commit to the hub:**
+   ```bash
+   cd ~/dev/skills
+   git add .
+   git commit -m "feat(skills): update <collection>"
+   git push origin main
+   ```
+   *(The local `post-commit` hook runs `./scripts/sync.py` automatically during this step.)*
+3. **Commit in consuming repositories:** For git-tracked consumers like `homelab-iac`, review the updated files and commit them downstream:
+   ```bash
+   cd ~/dev/homelab-iac
+   git add .github/skills
+   git commit -m "chore(skills): sync updates from skills hub"
+   git push origin main
+   ```
 
-# Or a specific collection only
-ln -s /home/<you>/dev/skills/skills/ace-flowpilot \
-      /path/to/tool-workspace/.bob/skills/ace-flowpilot
-```
+## Adding a New Consumer or Collection
 
-Pros:
-- Zero maintenance; edits and `git pull` in this repo are instantly visible
-  everywhere.
-- Works with any tool that reads skill directories.
-
-Cons:
-- Local to one machine. A fresh clone of the consuming project on another
-  machine will not have the skills until the symlink is recreated.
-- Some tools may not follow symlinks; test if a tool fails to discover skills.
-
-## 2. Git submodules (for portability across clones/machines)
-
-Register this repo as a submodule inside the consuming project:
-
-```bash
-cd /path/to/consuming-project
-git submodule add <url-of-this-skills-repo> .skills
-git commit -m "Add skills hub as submodule"
-```
-
-Consumers then reference `.skills/skills.md` (or symlink `.skills` into the
-location their tool expects).
-
-Updating after changes here:
-
-```bash
-cd /path/to/consuming-project
-git submodule update --remote .skills   # pull latest skills
-git add .skills && git commit -m "Update skills"
-```
-
-Pros:
-- Portable: cloning the consuming project (with `--recurse-submodules`) brings
-  the skills along.
-- Version pinning: each consuming project can pin the skills version it needs.
-
-Cons:
-- Submodule updates are a two-step process (update here, then bump the pin in
-  each consumer) and are a common source of confusion.
-
-## Recommendation
-
-Use **symlinks** on the local machine where the tools run. Document the
-submodule approach here for anyone consuming the skills from a different
-machine or CI environment.
-
-## Adding a new skill collection
-
-1. Create `skills/<collection>/` with its own `SKILL.md` entry point.
-2. Create `skills/<collection>-skills.md` mirroring/pointing to that entry
-   point (see `ace-flowpilot-skills.md` for the pattern).
-3. Add a row to the table in the root [`skills.md`](../skills.md).
+1. Add the collection directory under `~/dev/skills/skills/<new-collection>/` with a `SKILL.md` entry point.
+2. Add a row to the root [`skills.md`](../skills.md) router table.
+3. Add the consumer or collection name to `~/dev/skills/manifest.json`:
+   * Use `"collections"` to copy `<collection>/` intact to `<base_path>/<collection>/`.
+   * Use `"flatten_subskills"` to copy each subfolder inside `<collection>/skills/*` directly to `<base_path>/<subskill>/`.
+4. Run `./scripts/sync.py` to propagate the changes immediately.
