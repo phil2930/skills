@@ -1,7 +1,7 @@
 ---
 type: spec
 status: accepted
-implementation: in-progress
+implementation: verified
 updated: 2026-12-22
 ---
 
@@ -196,12 +196,12 @@ if __name__ == "__main__":
 ## 5. Task List
 
 - [x] **Create remote & migrate collections** — completed in initial setup (`phil2930/skills`).
-- [ ] **Create `manifest.json` and `scripts/sync.py`** — add the manifest and executable sync engine to `~/dev/skills`.
-- [ ] **Consolidate entry files & retire `docs/symlinks.md`** — ensure each collection has a `SKILL.md` entry point, remove `skills/*-skills.md` wrappers, update `skills.md` router links, and remove `docs/symlinks.md`.
-- [ ] **Cut over `homelab-iac` from symlinks to synced copies** — run `./scripts/sync.py` (automatically replaces the 3 symlinks with real directories) and commit the real files to `homelab-iac`.
-- [ ] **Cut over ACE Toolkit workspace & `~/.agents/skills/`** — verify `./scripts/sync.py` replaced symlinks in `.github/skills/`, `.bob/skills/`, and `~/.agents/skills/` with real copies; remove `.bob/skills/ace-flowpilot.toolkit-backup/` once confirmed.
-- [ ] **Install git hooks & update `docs/referencing.md`** — add `post-commit` and `post-merge` hooks to run `./scripts/sync.py` automatically; replace submodule instructions in `docs/referencing.md` with the sync workflow.
-- [ ] **Verify discovery in real environment** — confirm VS Code / Copilot / Bob load all synced skills cleanly, then set `implementation: verified` in frontmatter.
+- [x] **Create `manifest.json` and `scripts/sync.py`** — add the manifest and executable sync engine to `~/dev/skills`.
+- [x] **Consolidate entry files & retire `docs/symlinks.md`** — ensure each collection has a `SKILL.md` entry point, remove `skills/*-skills.md` wrappers, update `skills.md` router links, and remove `docs/symlinks.md`.
+- [x] **Cut over `homelab-iac` from symlinks to synced copies** — run `./scripts/sync.py` (automatically replaces the 3 symlinks with real directories) and commit the real files to `homelab-iac`.
+- [x] **Cut over ACE Toolkit workspace & `~/.agents/skills/`** — verify `./scripts/sync.py` replaced symlinks in `.github/skills/`, `.bob/skills/`, and `~/.agents/skills/` with real copies; remove `.bob/skills/ace-flowpilot.toolkit-backup/` once confirmed.
+- [x] **Install git hooks & update `docs/referencing.md`** — add `post-commit` and `post-merge` hooks to run `./scripts/sync.py` automatically; replace submodule instructions in `docs/referencing.md` with the sync workflow.
+- [x] **Verify discovery in real environment** — confirm VS Code / Copilot / Bob load all synced skills cleanly, then set `implementation: verified` in frontmatter.
 
 ### Backout Tasks
 - [ ] **Restore symlinks** — run `ln -sfn` from the prior symlink layout if directory copies cause any unexpected tool behavior.
